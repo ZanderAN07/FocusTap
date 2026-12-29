@@ -16,6 +16,13 @@ A narrow status strip sits on the right edge of the primary display. Hover to ex
 
 The interface follows the system language by default. You can choose English or Simplified Chinese. Preset distraction reasons follow the selected language, while edited notes keep their original text.
 
+## Customization
+
+- **Display** lets you choose a light, dark or system theme and hide individual stats or recovery times.
+- **Edge** controls strip width (3–16 px), hover delay (0–1000 ms), and separate colors for focus and distraction.
+- **Keys** lets you change both action keys and edit up to nine numbered reasons. Rename, move up or remove entries. Blank entries are dropped on save and remaining entries are numbered in order.
+- **Reset** loads defaults. Choose Save to apply them or Cancel to discard your changes. Your history keeps its original reasons.
+
 ## Shortcuts
 
 Hold **Control + Option** on a Mac or **Ctrl + Alt** on Windows, then press a key below. Change the modifier combination or disable the number shortcuts in Settings.
@@ -53,6 +60,15 @@ Mac 解压后打开 `FocusTap.app`，Windows x64 直接运行便携版 `.exe`。
 主屏右边缘有一条窄状态条，悬停展开，移开自动收起。收起时点击可穿透，展开时不会抢走键盘焦点。在「设置」中可选择左侧、右侧或仅托盘，以及靠上、居中或靠下。菜单栏或系统托盘入口始终可用。
 
 语言默认跟随系统，也可选择简体中文或英语。预设走神原因会随语言切换，自定义备注保持原文。
+
+### 自定义
+
+- **显示**可选浅色、深色或跟随系统，各项统计与恢复用时可单独隐藏。
+- **侧边栏**可设置宽度（3–16 像素）、悬停延迟（0–1000 毫秒）、专注和走神颜色。
+- **快捷键**可改用字母键，数字键对应的原因最多 9 个，可改名、上移或删除。保存时会跳过空白项并按顺序重新编号。
+- **恢复默认**后点保存才会生效。取消可放弃本次修改。历史记录保留当时的原因。
+
+<img src="edge-zh.png" width="350" alt="侧边栏设置"> <img src="keys-zh.png" width="350" alt="自定义快捷键和原因">
 
 ### 快捷键
 
