@@ -32,3 +32,9 @@ dialog{width:320px;padding:16px;border:1px solid var(--line);border-radius:10px;
 dialog::backdrop{background:#0003}
 h3{margin:0 0 10px}p,#tags{line-height:1.7;color:var(--muted)}select{width:100%}
 #tags{margin-top:8px}#save{float:right}
+dialog{padding:13px 16px;max-height:calc(100vh - 14px)}
+dialog>label,.buttons{display:flex;align-items:center;gap:5px;margin:4px 0}
+dialog select{width:160px;background:var(--hover);color:var(--ink)}
+dialog p,#tags{font-size:12px;line-height:1.55;margin:8px 0}
+.buttons{margin:9px 0 0;border-top:1px solid var(--line);padding-top:7px}
+:lang(en) .empty{font-size:12px}

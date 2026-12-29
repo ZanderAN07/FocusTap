@@ -17,14 +17,20 @@ function tick(){
 function key(p){return s.mac?p.replace('Control','⌃').replace('Alt','⌥').replace('Shift','⇧').replaceAll('+',''):p.replace('Control','Ctrl')+'+'}
 async function render(){
   s=await api.read(offset)
+  const t=texts[s.locale]
+  document.documentElement.lang=s.locale
+  localize(t)
+  el('hide').title=t.hide
+  el('stop').title=t.stop
+  el('stop').setAttribute('aria-label',t.stop)
   const index=['idle','focus','away'].indexOf(s.mode)
   document.body.className=s.mode
-  el('mode').textContent=['FocusTap','专注中','走神中'][index]
-  el('toggle').textContent=['开始','走神','继续'][index]
+  el('mode').textContent=index?t.modes[index]:'FocusTap'
+  el('toggle').textContent=t.actions[index]
   el('stop').hidden=!index
   el('toggle').title=key(s.prefix)+'Space'
-  el('warning').textContent=s.failed.length?'快捷键被占用或不可用 '+s.failed.join('、')+'，请更换组合键':''
-  el('date').textContent=offset?new Date(s.day).toLocaleDateString('zh-CN'):'今天'
+  el('warning').textContent=s.failed.length?t.warning+s.failed.join(', '):''
+  el('date').textContent=offset?new Date(s.day).toLocaleDateString(s.locale):t.today
   el('next').disabled=!offset
   el('today').hidden=!offset
   el('median').textContent=s.rows.length?duration(s.median):'—'
@@ -35,7 +41,7 @@ async function render(){
   if(!s.rows.length){
     const empty=document.createElement('div')
     empty.className='empty'
-    empty.textContent=offset?'当天没有结束的专注时段':'按 '+key(s.prefix)+'Space 开始或记录走神'
+    empty.textContent=offset?t.empty:t.hint+key(s.prefix)+'Space'
     list.append(empty)
   }
   for(const r of s.rows){
@@ -45,21 +51,22 @@ async function render(){
     label.textContent=time(r.start)+' – '+time(r.end)
     if(r.resume!==null){
       const sub=document.createElement('small')
-      sub.textContent='恢复用时 '+duration(r.resume-r.end)
+      sub.textContent=t.recovery+duration(r.resume-r.end)
       label.append(document.createElement('br'),sub)
     }
     len.textContent=duration(r.end-r.start)
     row.append(label,len)
     if(r.reason!==null){
       const input=document.createElement('input')
-      input.value=r.reason
-      input.title=r.reason
+      input.value=r.custom?r.reason:t.reasons[s.reasons.indexOf(r.reason)]||r.reason
+      input.title=input.value
       input.maxLength=80
-      input.onfocus=()=>input.select()
+      input.onfocus=()=>{api.act('editing',true);input.select()}
+      input.onblur=()=>api.act('editing',false)
       input.onchange=()=>api.act('edit',{id:r.id,text:input.value})
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)input.blur()}
       row.append(input)
-    }else row.append(Object.assign(document.createElement('small'),{textContent:'结束'}))
+    }else row.append(Object.assign(document.createElement('small'),{textContent:t.done}))
     list.append(row)
   }
 }
@@ -68,15 +75,25 @@ for(const [id,delta] of [['prev',-1],['next',1],['today',0]])el(id).onclick=()=>
   offset=delta?Math.min(0,offset+delta):0
   render()
 }
+function localize(t){
+  for(const item of document.querySelectorAll('[data-t]'))item.textContent=t[item.dataset.t]
+  el('tags').textContent=t.reasons.slice(1).map((r,i)=>(i+1)+' '+r).join(' · ')
+}
+el('lang').onchange=()=>localize(texts[el('lang').value]||texts[s.systemLocale])
+el('side').onchange=()=>el('position').disabled=el('side').value==='off'
+el('cancel').onclick=()=>el('settings').close()
+el('settings').onclose=()=>{api.act('editing',false);localize(texts[s.locale])}
 el('prefs').onclick=()=>{
+  api.act('editing',true)
+  for(const k of ['lang','side','position'])el(k).value=s[k]
+  el('side').onchange()
   el('prefix').replaceChildren(...['Control+Alt','Control+Shift','Alt+Shift','Control+Alt+Shift'].map(p=>new Option(key(p).replace(/\+$/,''),p)))
   el('prefix').value=s.prefix
   el('numbers').checked=s.numbers
-  el('tags').textContent=s.reasons.slice(1).map((r,i)=>(i+1)+' '+r).join('　')
   el('settings').showModal()
 }
 el('save').onclick=()=>{
-  api.act('config',{prefix:el('prefix').value,numbers:el('numbers').checked})
+  api.act('config',{lang:el('lang').value,side:el('side').value,position:el('position').value,prefix:el('prefix').value,numbers:el('numbers').checked})
   el('settings').close()
 }
 document.onkeydown=e=>{if(e.key==='Escape'&&!el('settings').open)api.act('hide')}

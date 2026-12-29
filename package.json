@@ -1,17 +1,40 @@
 {
   "name": "focustap",
   "productName": "FocusTap",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ZanderAN07",
   "description": "A quiet, keyboard-first attention tracker",
   "license": "MIT",
   "main": "main.js",
-  "scripts": {"start":"electron .","test":"node --test test.js","build":"electron-builder --publish never"},
-  "devDependencies": {"electron":"45.8.2","electron-builder":"26.18.0"},
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test.js",
+    "build": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
   "build": {
-    "appId":"io.github.zanderan07.focustap",
-    "files":["main.js","model.js","preload.js","ui.*","tray*.png"],
-    "mac":{"target":["zip"],"category":"public.app-category.productivity","identity":"-"},
-    "win":{"target":["portable"]}
+    "appId": "io.github.zanderan07.focustap",
+    "files": [
+      "main.js",
+      "model.js",
+      "preload.js",
+      "ui.*",
+      "tray*.png"
+    ],
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
   }
 }

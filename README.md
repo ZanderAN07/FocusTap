@@ -8,9 +8,23 @@
 
 Mac 解压后打开 FocusTap.app，Windows x64 直接运行便携版 exe。当前版本没有开发者证书或公证，系统可能提示无法验证开发者。
 
+## 侧栏与语言
+
+主屏右边缘有一条窄状态条，悬停展开，移开自动收起。状态条不拦截点击，展开时不会抢走键盘焦点。在「设置」中选择左侧、右侧或仅托盘，以及靠上、居中或靠下。菜单栏和托盘入口始终保留。
+
+语言默认跟随系统，可选简体中文或 English。预设原因会随语言切换，自定义备注原样保留。
+
+## English
+
+FocusTap records uninterrupted work on macOS and Windows. Hover over the thin strip on the right edge of your primary display to check the timer without switching apps. Move away to collapse it. In **Settings**, pick English or Simplified Chinese, move the strip to either edge, or choose **Tray only**.
+
+Hold Control + Option (Mac) or Ctrl + Alt (Windows) and tap Space to start, mark a distraction, or resume. Use the same modifiers with 1–5 to log a reason immediately, or Enter to end a session. Edit reasons in the history list. All records stay on your device.
+
+<img src="preview-en.png" width="350" alt="FocusTap in English"> <img src="settings-en.png" width="350" alt="Language and edge settings">
+
 ## 操作
 
-按住 Mac 的 Control + Option 或 Windows 的 Ctrl + Alt，再按下表中的键。首次打开可点右上角「快捷键」更换组合键或关闭数字键。
+按住 Mac 的 Control + Option 或 Windows 的 Ctrl + Alt，再按下表中的键。首次打开可点右上角「设置」更换组合键或关闭数字键。
 
 | 按键 | 动作 |
 | --- | --- |

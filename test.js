@@ -29,3 +29,23 @@ test('midnight splits daily totals but keeps a single interval',()=>{
   assert.equal(report(s,0,midnight).total,3000)
   assert.equal(report(s,0,midnight).median,5000)
 })
+const {layout,contains}=require('./model')
+const {language,texts}=require('./ui.locale')
+test('system language and overrides',()=>{
+ assert.equal(language('system','zh-Hans'),'zh')
+ assert.equal(language('system','fr-FR'),'en')
+ assert.equal(language('en','zh-CN'),'en')
+ assert.deepEqual(Object.keys(texts.en),Object.keys(texts.zh))
+ assert.deepEqual(texts.zh.reasons,reasons)
+})
+test('edge follows work area, including negative display coordinates',()=>{
+ const area={x:-1280,y:40,width:1280,height:720}
+ for(const side of ['left','right'])for(const position of ['top','middle','bottom']){
+  const {strip,panel}=layout(area,side,position,350,392)
+  assert.equal(strip.x,side==='left'?-1280:-7)
+  assert(contains(panel,strip))
+  assert(contains(area,panel))
+  assert(panel.y+panel.height<=760)
+  assert(!contains(strip,{x:strip.x+7,y:strip.y}))
+ }
+})

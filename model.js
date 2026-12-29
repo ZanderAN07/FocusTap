@@ -1,5 +1,5 @@
 const reasons = ['未分类','临时念头','手机诱惑','消息 / 他人','任务卡住','疲劳 / 发呆']
-function initial() { return {mode:'idle', since:0, rows:[], prefix:'Control+Alt', numbers:true} }
+function initial() { return {mode:'idle', since:0, rows:[], lang:'system', side:'right', position:'middle', prefix:'Control+Alt', numbers:true} }
 
 function step(s, action, now, reason=0) {
   if (action==='tag' && s.mode!=='focus') return s
@@ -26,3 +26,17 @@ function report(s, offset, now) {
   return {...s,rows,total,median,day:+start,until:+end,reasons}
 }
 module.exports={initial,step,report,reasons}
+
+function layout(area,side,position,width,height){
+  const center=area.y+Math.round(area.height*({top:.22,bottom:.78}[position]||.5))
+  const x=w=>side==='left'?area.x:area.x+area.width-w
+  return {
+    strip:{x:x(7),y:center-28,width:7,height:56},
+    panel:{x:x(width),y:Math.max(area.y,Math.min(center-Math.floor(height/2),area.y+area.height-height)),width,height}
+  }
+}
+function contains(rect,p){
+  return p.x>=rect.x && p.x<rect.x+rect.width && p.y>=rect.y && p.y<rect.y+rect.height
+}
+module.exports.layout=layout
+module.exports.contains=contains
