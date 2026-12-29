@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>FocusTap</title><link rel="stylesheet" href="ui.css"></head>
+<body>
+<main>
+<header><i></i><div id="mode"></div><span></span><button id="prefs">快捷键</button><button id="hide" title="收起 (Esc)">×</button></header>
+<section id="clock"><strong id="timer">00:00:00</strong><span></span><button id="toggle"></button><button id="stop" title="结束" aria-label="结束">■</button></section>
+<div id="warning"></div>
+<nav><button id="prev">‹</button><b id="date"></b><button id="next">›</button><span></span><button id="today">今天</button></nav>
+<div id="list"></div>
+<footer>专注 <b id="sum"></b><span></span>中位 <b id="median"></b><span></span>走神 <b id="count"></b></footer>
+</main>
+<dialog id="settings">
+<h3>全局快捷键</h3>
+<select id="prefix"></select>
+<p>＋ Space　开始 / 走神 / 继续<br>＋ Enter　结束本次工作</p>
+<label><input type="checkbox" id="numbers"> 启用数字键组合，一步记下走神原因</label>
+<div id="tags"></div>
+<p>灰色待开始，绿色专注，橙色走神。<br>记录时不会弹窗，按 Esc 收起面板。</p>
+<button id="quit">退出应用</button><button id="save">保存并返回</button>
+</dialog>
+<script src="ui.js"></script></body></html>

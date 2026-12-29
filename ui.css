@@ -1,0 +1,34 @@
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#242425);--ink:light-dark(#232325,#ededee);--muted:light-dark(#717176,#aaaab0);--line:light-dark(#dedee0,#424245);--hover:light-dark(#e9e9eb,#383839);--accent:light-dark(#0066ce,#69aeff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;user-select:none;font-variant-numeric:tabular-nums}
+main{display:flex;flex-direction:column;height:100vh;padding:0 16px}
+header,section,nav,.row,footer{display:flex;align-items:center;gap:6px;flex-shrink:0}
+header{height:38px;-webkit-app-region:drag;font-weight:600}
+i{width:8px;height:8px;background:#939397;border-radius:50%}
+.focus i{background:#27ae62}.away i{background:#ef9223}
+span{flex:1}
+button,select,input{font:inherit;color:inherit;border:none;background:transparent;border-radius:5px;padding:4px 6px;cursor:pointer;-webkit-app-region:no-drag}
+button:hover,input:hover,select{background:var(--hover)}button:disabled{opacity:.3;cursor:default}
+#prefs,#today,small,footer{font-weight:400;color:var(--muted);font-size:12px}
+#hide,nav button{font:20px/16px sans-serif;color:var(--muted)}
+section{padding:3px 0 14px;border-bottom:1px solid var(--line)}
+strong{font-size:35px;font-weight:400;letter-spacing:-1px}
+#toggle,#save{color:var(--accent);font-weight:500}
+#stop{color:var(--muted);font-size:16px}
+#warning{font-size:12px;color:#c96a21}
+nav{height:38px;margin-left:-6px}
+nav b{font-weight:500}
+#list{overflow:auto;flex:1}
+.row{min-height:42px;line-height:17px}
+.row span{color:var(--muted);font-size:12px}
+.row small{font-size:11px}
+.row b{font-weight:500;text-align:right}
+.row input,.row>small{width:110px;cursor:text;text-align:right;text-overflow:ellipsis;padding:5px}
+.row input:focus{background:var(--hover)}
+.empty{text-align:center;margin-top:62px;color:var(--muted)}
+footer{border-top:1px solid var(--line);height:40px}
+footer b{color:var(--ink);font-weight:500}
+dialog{width:320px;padding:16px;border:1px solid var(--line);border-radius:10px;color:inherit;background:var(--bg)}
+dialog::backdrop{background:#0003}
+h3{margin:0 0 10px}p,#tags{line-height:1.7;color:var(--muted)}select{width:100%}
+#tags{margin-top:8px}#save{float:right}

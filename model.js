@@ -1,0 +1,28 @@
+const reasons = ['未分类','临时念头','手机诱惑','消息 / 他人','任务卡住','疲劳 / 发呆']
+function initial() { return {mode:'idle', since:0, rows:[], prefix:'Control+Alt', numbers:true} }
+
+function step(s, action, now, reason=0) {
+  if (action==='tag' && s.mode!=='focus') return s
+  if (action==='stop' && s.mode==='idle') return s
+  const distracted = s.mode==='focus' && action!=='stop'
+  const mode = action==='stop' ? 'idle' : distracted ? 'away' : 'focus'
+  const rows = s.rows.slice()
+  if (s.mode==='focus') rows.push({start:s.since,end:Math.max(now,s.since),
+    reason:distracted ? reasons[reason] : null, resume:null})
+  if (s.mode==='away' && mode==='focus') rows[rows.length-1]={...rows.at(-1), resume:Math.max(now,rows.at(-1).end)}
+  return {...s, mode, since:now, rows}
+}
+function report(s, offset, now) {
+  const start = new Date(now)
+  start.setHours(0,0,0,0)
+  start.setDate(start.getDate()+offset)
+  const end = new Date(start)
+  end.setDate(end.getDate()+1)
+  const rows = s.rows.flatMap((r,id)=> r.end>=start && r.end<end ? [{...r,id}] : []).reverse()
+  const durations = rows.map(r=>r.end-r.start).sort((a,b)=>a-b)
+  const mid = Math.floor(rows.length/2)
+  const median = !rows.length ? 0 : rows.length%2 ? durations[mid] : (durations[mid-1]+durations[mid])/2
+  const total = s.rows.reduce((n,r)=>n+Math.max(0,Math.min(r.end,+end)-Math.max(r.start,+start)),0)
+  return {...s,rows,total,median,day:+start,until:+end,reasons}
+}
+module.exports={initial,step,report,reasons}
