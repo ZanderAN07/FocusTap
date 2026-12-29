@@ -38,3 +38,33 @@ dialog select{width:160px;background:var(--hover);color:var(--ink)}
 dialog p,#tags{font-size:12px;line-height:1.55;margin:8px 0}
 .buttons{margin:9px 0 0;border-top:1px solid var(--line);padding-top:7px}
 :lang(en) .empty{font-size:12px}
+dialog{height:min(364px,93vh);width:328px}
+dialog[open]{display:flex;flex-direction:column}
+.pages{flex:1;overflow-y:auto;padding:4px}
+.pages label,#tabs,#slots div{display:flex;align-items:center;gap:5px}
+.pages label{min-height:34px}
+#tabs{border-bottom:1px solid var(--line);padding-bottom:7px}
+#tabs button{flex:1;color:var(--muted)}
+#tabs .active{color:var(--ink);background:var(--hover)}
+#stats{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}
+#quit,#reset{color:var(--muted)}
+#shortcuts select{width:115px}
+#slots input{width:175px;background:var(--hover);cursor:text;padding:5px 8px}
+#slots div{margin-bottom:4px}
+#slots b{width:14px;font-weight:500}
+#slots button{font-size:16px}
+#add{color:var(--accent)}
+#duplicate{color:#df6e32}
+#edge input[type=range]{width:110px;accent-color:var(--accent)}
+#edge output{font-size:12px;width:53px;text-align:right;color:var(--muted)}
+#edge input[type=color]{width:44px;height:28px;padding:0}
+[hidden]{display:none!important}
+footer span{display:none}
+footer{justify-content:flex-start;gap:4px}
+footer label{margin-right:0}
+footer b:not(:last-child){margin-right:auto}
+body:has(dialog[open]) main{visibility:hidden}
+.pages{scrollbar-width:thin}
+#add{margin-left:auto;font-size:12px}
+#shortcuts .numberRow{display:flex;align-items:center}
+

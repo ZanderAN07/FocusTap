@@ -1,5 +1,6 @@
+const {preferences}=require('./ui.options')
 const reasons = ['未分类','临时念头','手机诱惑','消息 / 他人','任务卡住','疲劳 / 发呆']
-function initial() { return {mode:'idle', since:0, rows:[], lang:'system', side:'right', position:'middle', prefix:'Control+Alt', numbers:true} }
+function initial() { return {mode:'idle', since:0, rows:[], ...preferences({})} }
 
 function step(s, action, now, reason=0) {
   if (action==='tag' && s.mode!=='focus') return s
@@ -7,8 +8,10 @@ function step(s, action, now, reason=0) {
   const distracted = s.mode==='focus' && action!=='stop'
   const mode = action==='stop' ? 'idle' : distracted ? 'away' : 'focus'
   const rows = s.rows.slice()
+  const slot=reason?s.slots[reason-1]:0
+  const custom=typeof slot==='string'
   if (s.mode==='focus') rows.push({start:s.since,end:Math.max(now,s.since),
-    reason:distracted ? reasons[reason] : null, resume:null})
+    custom:distracted&&custom, reason:distracted ? (custom?slot:reasons[slot]||reasons[0]) : null, resume:null})
   if (s.mode==='away' && mode==='focus') rows[rows.length-1]={...rows.at(-1), resume:Math.max(now,rows.at(-1).end)}
   return {...s, mode, since:now, rows}
 }
@@ -27,11 +30,11 @@ function report(s, offset, now) {
 }
 module.exports={initial,step,report,reasons}
 
-function layout(area,side,position,width,height){
+function layout(area,side,position,width,height,stripWidth=7){
   const center=area.y+Math.round(area.height*({top:.22,bottom:.78}[position]||.5))
   const x=w=>side==='left'?area.x:area.x+area.width-w
   return {
-    strip:{x:x(7),y:center-28,width:7,height:56},
+    strip:{x:x(stripWidth),y:center-28,width:stripWidth,height:56},
     panel:{x:x(width),y:Math.max(area.y,Math.min(center-Math.floor(height/2),area.y+area.height-height)),width,height}
   }
 }

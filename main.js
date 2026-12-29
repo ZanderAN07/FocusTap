@@ -2,6 +2,7 @@ const {app,BrowserWindow,Tray,Menu,nativeImage,globalShortcut,ipcMain,powerMonit
 const fs=require('node:fs'), path=require('node:path')
 const {initial,step,report,reasons,layout,contains}=require('./model')
 const {texts,language}=require('./ui.locale')
+const {preferences}=require('./ui.options')
 const mac=process.platform==='darwin'
 const smoke=process.argv.includes('--smoke-test')
 if(smoke) app.setPath('userData',fs.mkdtempSync(path.join(app.getPath('temp'),'focustap-')))
@@ -16,13 +17,13 @@ const lang=()=>language(state.lang,app.getLocale())
 const strings=()=>texts[lang()]
 function bounds(){
   const {width,height}=win.getBounds()
-  return layout(screen.getPrimaryDisplay().workArea,state.side,state.position,width,height)
+  return layout(screen.getPrimaryDisplay().workArea,state.side,state.position,width,height,state.stripWidth)
 }
 function syncEdge(){
   if(!edge || app.quitting)return
   if(state.side==='off'||hovering){edge.hide();return}
   edge.setBounds(bounds().strip)
-  edge.webContents.send('edge',state.side,state.mode)
+  edge.webContents.send('edge',state.side,state.mode,state.focusColor,state.awayColor)
   if(!edge.isVisible())edge.showInactive()
 }
 function dismiss(){
@@ -53,14 +54,14 @@ function checkEdge(p=screen.getCursorScreenPoint(),now=performance.now()){
     if(!contains(edge.getBounds(),p)){blocked=false;overSince=0}
     else if(!blocked){
       if(!overSince)overSince=now
-      else if(now-overSince>=140)reveal()
+      if(now-overSince>=state.delay)reveal()
     }
   }
 }
 async function setupEdge(){
   edge=new BrowserWindow({width:7,height:56,show:false,transparent:true,frame:false,hasShadow:false,
     focusable:false,skipTaskbar:true,alwaysOnTop:true,resizable:false,roundedCorners:false,
-    webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
+    webPreferences:{backgroundThrottling:!smoke,preload:path.join(__dirname,'preload.js'),sandbox:true}})
   edge.setIgnoreMouseEvents(true)
   if(mac)edge.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:false})
   await edge.loadFile('ui.edge.html')
@@ -111,9 +112,9 @@ function bind(){
       fn()
     })) failed.push(key)
   }
-  bindOne('Space',()=>commit(step(state,'toggle',Date.now())))
-  bindOne('Enter',()=>commit(step(state,'stop',Date.now())))
-  if(state.numbers) reasons.slice(1).forEach((_,i)=>bindOne(String(i+1),()=>commit(step(state,'tag',Date.now(),i+1))))
+  bindOne(state.toggleKey,()=>commit(step(state,'toggle',Date.now())))
+  bindOne(state.endKey,()=>commit(step(state,'stop',Date.now())))
+  if(state.numbers) state.slots.forEach((_,i)=>bindOne(String(i+1),()=>commit(step(state,'tag',Date.now(),i+1))))
   refresh()
 }
 async function init(){
@@ -121,11 +122,12 @@ async function init(){
   file=path.join(app.getPath('userData'),'history.json')
   state={...initial(),...(fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{})}
   if(!Array.isArray(state.rows))throw Error(strings().read+file)
+  Object.assign(state,preferences(state))
   state.mode='idle'
   icons=[0,1,2].map(i=>nativeImage.createFromPath(path.join(__dirname,'tray'+i+'.png')).resize({width:mac?18:22}))
   tray=new Tray(icons[0])
   win=new BrowserWindow({width:350,height:Math.min(392,screen.getPrimaryDisplay().workArea.height-16),show:false,
-    frame:false,resizable:false,skipTaskbar:true,backgroundColor:'#f8f8f8',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
+    frame:false,resizable:false,skipTaskbar:true,backgroundColor:'#f8f8f8',webPreferences:{backgroundThrottling:!smoke,preload:path.join(__dirname,'preload.js'),sandbox:true}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
   win.on('close',e=>{if(!app.quitting){e.preventDefault();dismiss()}})
@@ -148,9 +150,8 @@ async function init(){
       rows[arg.id]={...rows[arg.id],custom:!!arg.text.trim(),reason:arg.text.trim().slice(0,80)||reasons[0]}
       commit({...state,rows})
     }
-    if(action==='config' && ['Control+Alt','Control+Shift','Alt+Shift','Control+Alt+Shift'].includes(arg.prefix)){
-      if(!['en','zh','system'].includes(arg.lang)||!['off','left','right'].includes(arg.side)||!['top','middle','bottom'].includes(arg.position))return
-      commit({...state,prefix:arg.prefix,numbers:!!arg.numbers,side:arg.side,lang:arg.lang,position:arg.position})
+    if(action==='config' && arg){
+      commit({...state,...preferences(arg)})
       if(hovering)dismiss()
       if(smoke)refresh();else bind()
     }
@@ -158,7 +159,7 @@ async function init(){
   await setupEdge()
   if(!smoke)bind()
   if(smoke && process.env.PREVIEW){
-    state.lang='en'
+    state.lang=process.env.PREVIEW==='zh'?'zh':'en'
     let t=Date.now()-3600000
     for(const [minutes,reason] of [[12,1],[5,3],[19,4],[8,0]]){
       state=step(state,'toggle',t)
@@ -177,6 +178,11 @@ async function init(){
     await win.webContents.executeJavaScript("document.getElementById('prefs').click()")
     await new Promise(r=>setTimeout(r,350))
     fs.writeFileSync('.local/settings.png',(await win.webContents.capturePage()).toPNG())
+    for(const panel of ['edge','shortcuts']){
+      await win.webContents.executeJavaScript("page('"+panel+"')")
+      await new Promise(r=>setTimeout(r,250))
+      fs.writeFileSync('.local/'+panel+'.png',(await win.webContents.capturePage()).toPNG())
+    }
     app.quit()
     return
   }
@@ -196,6 +202,18 @@ async function init(){
         if(state.lang!==language||state.side!==side||await run("el('prefs').textContent")!==texts[language].prefs)throw Error('Preferences failed')
         if(edge.isVisible()!==(side!=='off'))throw Error('Edge visibility failed')
       }
+      const duplicate=await run(`el('prefs').click();page('shortcuts');el('toggleKey').value='P';el('endKey').value='P';preview();el('save').disabled`)
+      if(!duplicate)throw Error('Duplicate shortcut allowed')
+      await run(`el('endKey').value='J';el('theme').value='light';el('stripWidth').value=11;el('showCount').checked=false;slots=['Reading',1];preview();el('save').click()`)
+      await wait()
+      const saved=JSON.parse(fs.readFileSync(file))
+      if(saved.toggleKey!=='P'||saved.stripWidth!==11||saved.slots[0]!=='Reading'||saved.showCount)throw Error('Custom preferences lost')
+      await run("el('prefs').click();el('reset').click();el('cancel').click()")
+      await wait()
+      if(state.theme!=='light'||!await run("el('count').hidden"))throw Error('Cancel failed')
+      await run("el('prefs').click();el('reset').click();el('save').click()")
+      await wait()
+      if(state.rows.length!==2||state.toggleKey!=='Space'||!state.showCount)throw Error('Reset failed')
       state.side='right'
       dismiss()
       await wait()

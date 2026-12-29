@@ -49,3 +49,16 @@ test('edge follows work area, including negative display coordinates',()=>{
   assert(!contains(strip,{x:strip.x+7,y:strip.y}))
  }
 })
+const {preferences}=require('./ui.options')
+test('custom reasons stay attached to the original session',()=>{
+ const cfg=preferences({slots:['Inbox',2,1,''],stripWidth:88,delay:-1,toggleKey:'K',endKey:'K'})
+ assert.deepEqual(cfg.slots,['Inbox',2,1])
+ assert.equal(cfg.stripWidth,16)
+ assert.equal(cfg.delay,0)
+ assert.notEqual(cfg.endKey,cfg.toggleKey)
+ const next=step({...active,...cfg},'tag',t+8000,1)
+ assert.equal(next.rows[0].reason,'Inbox')
+ assert.equal(next.rows[0].custom,true)
+ assert.equal(step({...active,...cfg},'tag',t+9000,3).rows[0].reason,reasons[1])
+ assert.equal({...next,...preferences({})}.rows[0].reason,'Inbox')
+})

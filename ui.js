@@ -19,7 +19,8 @@ async function render(){
   s=await api.read(offset)
   const t=texts[s.locale]
   document.documentElement.lang=s.locale
-  localize(t)
+  localize(el('settings').open?draftText():t)
+  applyAppearance(el('settings').open?readOptions():s)
   el('hide').title=t.hide
   el('stop').title=t.stop
   el('stop').setAttribute('aria-label',t.stop)
@@ -28,7 +29,7 @@ async function render(){
   el('mode').textContent=index?t.modes[index]:'FocusTap'
   el('toggle').textContent=t.actions[index]
   el('stop').hidden=!index
-  el('toggle').title=key(s.prefix)+'Space'
+  el('toggle').title=key(s.prefix)+s.toggleKey
   el('warning').textContent=s.failed.length?t.warning+s.failed.join(', '):''
   el('date').textContent=offset?new Date(s.day).toLocaleDateString(s.locale):t.today
   el('next').disabled=!offset
@@ -41,7 +42,7 @@ async function render(){
   if(!s.rows.length){
     const empty=document.createElement('div')
     empty.className='empty'
-    empty.textContent=offset?t.empty:t.hint+key(s.prefix)+'Space'
+    empty.textContent=offset?t.empty:t.hint+key(s.prefix)+s.toggleKey
     list.append(empty)
   }
   for(const r of s.rows){
@@ -49,7 +50,7 @@ async function render(){
     row.className='row'
     const label=document.createElement('span'),len=document.createElement('b')
     label.textContent=time(r.start)+' – '+time(r.end)
-    if(r.resume!==null){
+    if(s.showRecovery&&r.resume!==null){
       const sub=document.createElement('small')
       sub.textContent=t.recovery+duration(r.resume-r.end)
       label.append(document.createElement('br'),sub)
@@ -77,24 +78,101 @@ for(const [id,delta] of [['prev',-1],['next',1],['today',0]])el(id).onclick=()=>
 }
 function localize(t){
   for(const item of document.querySelectorAll('[data-t]'))item.textContent=t[item.dataset.t]
-  el('tags').textContent=t.reasons.slice(1).map((r,i)=>(i+1)+' '+r).join(' · ')
+  el('reset').title=t.resetTip
 }
-el('lang').onchange=()=>localize(texts[el('lang').value]||texts[s.systemLocale])
-el('side').onchange=()=>el('position').disabled=el('side').value==='off'
-el('cancel').onclick=()=>el('settings').close()
-el('settings').onclose=()=>{api.act('editing',false);localize(texts[s.locale])}
+const draftText=()=>texts[el('lang').value]||texts[s.systemLocale]
+function page(name){
+  for(const tab of document.querySelectorAll('[data-page]')){
+    const active=tab.dataset.page===name
+    tab.classList.toggle('active',active)
+    el(tab.dataset.page).hidden=!active
+  }
+  document.querySelector('.pages').scrollTop=0
+}
+for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>page(tab.dataset.page)
+let slots=[]
+function drawSlots(){
+  const t=draftText()
+  el('slots').replaceChildren()
+  slots.forEach((value,i)=>{
+    const div=document.createElement('div')
+    const input=document.createElement('input')
+    const label=typeof value==='number'?t.reasons[value]:value
+    input.value=label
+    input.placeholder=t.newReason
+    input.maxLength=32
+    input.oninput=()=>slots[i]=input.value===label?value:input.value
+    const up=document.createElement('button'),remove=document.createElement('button')
+    up.textContent='↑'
+    up.title=t.up
+    up.disabled=i===0
+    up.onclick=()=>{[slots[i-1],slots[i]]=[slots[i],slots[i-1]];drawSlots()}
+    remove.textContent='×'
+    remove.title=t.remove
+    remove.onclick=()=>{slots.splice(i,1);drawSlots()}
+    div.append(Object.assign(document.createElement('b'),{textContent:i+1}),input,up,remove)
+    el('slots').append(div)
+  })
+  el('add').disabled=slots.length>=9
+}
+el('add').onclick=()=>{
+ slots.push('')
+ drawSlots()
+ el('slots').lastChild.querySelector('input').focus()
+}
+function applyAppearance(p){
+ document.documentElement.style.colorScheme=p.theme==='system'?'light dark':p.theme
+ document.querySelector('header i').style.backgroundColor=s.mode==='focus'?p.focusColor:s.mode==='away'?p.awayColor:''
+ for(const k of ['Sum','Median','Count']){
+   const b=el(k.toLowerCase())
+   b.hidden=b.previousElementSibling.hidden=!p['show'+k]
+ }
+ document.querySelector('footer').hidden=!(p.showSum||p.showMedian||p.showCount)
+}
+function readOptions(){
+ const draft={slots}
+ for(const [k,v] of Object.entries(defaults)){
+   if(k==='slots')continue
+   draft[k]=typeof v==='boolean'?el(k).checked:typeof v==='number'?Number(el(k).value):el(k).value
+ }
+ return draft
+}
+function preview(){
+ const draft=readOptions()
+ applyAppearance(draft)
+ el('widthValue').textContent=draft.stripWidth+' px'
+ el('delayValue').textContent=draft.delay+' ms'
+ el('duplicate').hidden=draft.toggleKey!==draft.endKey
+ el('save').disabled=!el('duplicate').hidden
+ el('position').disabled=draft.side==='off'
+ el('slots').hidden=el('add').hidden=!draft.numbers
+}
+function populate(p){
+ for(const k of ['prefix','toggleKey','endKey']){
+   el(k).replaceChildren(...choices[k].map(v=>new Option(k==='prefix'?key(v).replace(/\+$/,''):v,v)))
+ }
+ for(const [k,v] of Object.entries(defaults)){
+   if(k!=='slots')el(k)[typeof v==='boolean'?'checked':'value']=p[k]
+ }
+ slots=p.slots.slice()
+ localize(draftText())
+ drawSlots()
+ preview()
+}
+el('settings').oninput=preview
+el('lang').onchange=()=>{localize(draftText());drawSlots()}
+el('reset').onclick=()=>populate(defaults)
+el('cancel').onclick=()=>{el('settings').close();applyAppearance(s);localize(texts[s.locale])}
+el('settings').onclose=()=>{api.act('editing',false);localize(texts[s.locale]);applyAppearance(s)}
 el('prefs').onclick=()=>{
-  api.act('editing',true)
-  for(const k of ['lang','side','position'])el(k).value=s[k]
-  el('side').onchange()
-  el('prefix').replaceChildren(...['Control+Alt','Control+Shift','Alt+Shift','Control+Alt+Shift'].map(p=>new Option(key(p).replace(/\+$/,''),p)))
-  el('prefix').value=s.prefix
-  el('numbers').checked=s.numbers
-  el('settings').showModal()
+ api.act('editing',true)
+ populate(s)
+ page('general')
+ el('settings').showModal()
 }
 el('save').onclick=()=>{
-  api.act('config',{lang:el('lang').value,side:el('side').value,position:el('position').value,prefix:el('prefix').value,numbers:el('numbers').checked})
-  el('settings').close()
+ api.act('config',readOptions())
+ el('settings').close()
 }
 document.onkeydown=e=>{if(e.key==='Escape'&&!el('settings').open)api.act('hide')}
 api.onChange(render)

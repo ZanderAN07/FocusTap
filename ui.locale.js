@@ -26,3 +26,13 @@ function language(pref,locale){
  return ['en','zh'].includes(pref)?pref:/^zh/i.test(locale)?'zh':'en'
 }
 if(typeof module!=='undefined')module.exports={texts,language}
+Object.assign(texts.en,{
+ general:'Display',edge:'Edge',shortcuts:'Keys',theme:'Theme',light:'Light',dark:'Dark',reset:'Reset',
+ stripWidth:'Strip width',delay:'Hover delay',focusColor:'Focus color',awayColor:'Away color',showRecovery:'Recovery time',
+ toggleKey:'Start / Pause / Resume',endKey:'End',add:'+ Add reason',numbers:'Number shortcuts',duplicate:'Pick two different keys.',newReason:'Reason',up:'Move up',remove:'Remove',resetTip:'Reset settings only. Save to apply.'
+})
+Object.assign(texts.zh,{
+ general:'显示',edge:'侧边栏',shortcuts:'快捷键',theme:'主题',light:'浅色',dark:'深色',reset:'恢复默认',
+ stripWidth:'侧条宽度',delay:'悬停延迟',focusColor:'专注颜色',awayColor:'走神颜色',showRecovery:'恢复用时',
+ toggleKey:'开始 / 走神 / 继续',endKey:'结束',add:'+ 添加原因',numbers:'数字快捷键',duplicate:'请为两个操作选择不同按键',newReason:'走神原因',up:'上移',remove:'移除',resetTip:'只重置设置，保存后生效。'
+})
