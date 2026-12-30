@@ -35,6 +35,8 @@ Hold **Control + Option** on a Mac or **Ctrl + Alt** on Windows, then press a ke
 
 Gray means ready, green means focusing, and orange means distracted. Click the menu bar or tray icon to view history. Click a reason to edit it, then press Enter to save. Press Esc to hide the panel. If a shortcut conflicts with another app, change its modifier combination in Settings.
 
+Click the trash icon beside an interval and choose **Delete entry** to remove that interval and its reason. Cancel or press Esc to keep it. Totals update immediately.
+
 ## Statistics and privacy
 
 - Marking a distraction ends the current focus interval. The next interval starts when you resume. Recovery time is shown separately. The timestamp reflects when you *noticed* the distraction.
@@ -81,6 +83,8 @@ Mac 解压后打开 `FocusTap.app`，Windows x64 直接运行便携版 `.exe`。
 | Enter | 结束，正常结束不算走神 |
 
 灰色表示待开始，绿色表示专注，橙色表示走神。点击菜单栏或托盘图标查看历史。点击原因可修改，按 Enter 保存。按 Esc 收起面板。若快捷键与其他应用冲突，可在「设置」中更换组合键。
+
+点击一条记录右侧的垃圾桶，再点「删除记录」即可删除该时段和对应原因。点「取消」或按 Esc 可保留记录。统计会立即更新。
 
 ### 统计与隐私
 

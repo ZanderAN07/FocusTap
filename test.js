@@ -62,3 +62,23 @@ test('custom reasons stay attached to the original session',()=>{
  assert.equal(step({...active,...cfg},'tag',t+9000,3).rows[0].reason,reasons[1])
  assert.equal({...next,...preferences({})}.rows[0].reason,'Inbox')
 })
+const {removeRow}=require('./model')
+test('deleting one interval updates statistics and preserves adjacent records',()=>{
+  const [last,first]=report(done,0,t).rows
+  const after=removeRow(done,first)
+  assert.deepEqual(after.rows,[done.rows[1]])
+  assert.equal(report(after,0,t).total,8000)
+  assert.equal(report(after,0,t).median,8000)
+  assert.equal(removeRow(after,first),after)
+  assert.deepEqual(removeRow(done,last).rows,[done.rows[0]])
+  assert.equal(removeRow(back,first).since,back.since)
+})
+test('resuming after deleting the active distraction cannot modify an earlier interval',()=>{
+  const pending=step(back,'toggle',t+22000)
+  const [latest,older]=report(pending,0,t).rows
+  const after=step(removeRow(pending,latest),'toggle',t+24000)
+  assert.deepEqual(after.rows,back.rows)
+  assert.equal(after.mode,'focus')
+  assert.equal(step(removeRow(pending,older),'toggle',t+24000).rows[0].resume,t+24000)
+  assert.deepEqual(step(removeRow(away,report(away,0,t).rows[0]),'toggle',t+30000).rows,[])
+})

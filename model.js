@@ -12,8 +12,16 @@ function step(s, action, now, reason=0) {
   const custom=typeof slot==='string'
   if (s.mode==='focus') rows.push({start:s.since,end:Math.max(now,s.since),
     custom:distracted&&custom, reason:distracted ? (custom?slot:reasons[slot]||reasons[0]) : null, resume:null})
-  if (s.mode==='away' && mode==='focus') rows[rows.length-1]={...rows.at(-1), resume:Math.max(now,rows.at(-1).end)}
-  return {...s, mode, since:now, rows}
+  if (s.mode==='away' && mode==='focus' && !s.detached && rows.length) rows[rows.length-1]={...rows.at(-1), resume:Math.max(now,rows.at(-1).end)}
+  return {...s, mode, since:now, rows, detached:false}
+}
+function removeRow(s,target){
+  const id=target?.id
+  const row=s.rows[id]
+  if(!Number.isInteger(id)||!row||row.start!==target.start||row.end!==target.end)return s
+  // A pending recovery belongs only to the distraction that started it.
+  const detached=!!s.detached||(s.mode==='away' && id===s.rows.length-1)
+  return {...s,detached,rows:s.rows.filter((_,i)=>i!==id)}
 }
 function report(s, offset, now) {
   const start = new Date(now)
@@ -28,7 +36,7 @@ function report(s, offset, now) {
   const total = s.rows.reduce((n,r)=>n+Math.max(0,Math.min(r.end,+end)-Math.max(r.start,+start)),0)
   return {...s,rows,total,median,day:+start,until:+end,reasons}
 }
-module.exports={initial,step,report,reasons}
+module.exports={initial,step,report,reasons,removeRow}
 
 function layout(area,side,position,width,height,stripWidth=7){
   const center=area.y+Math.round(area.height*({top:.22,bottom:.78}[position]||.5))

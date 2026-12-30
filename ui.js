@@ -68,6 +68,34 @@ async function render(){
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)input.blur()}
       row.append(input)
     }else row.append(Object.assign(document.createElement('small'),{textContent:t.done}))
+    const remove=document.createElement('button')
+    remove.className='removeRow'
+    remove.title=t.deleteRecord
+    remove.setAttribute('aria-label',t.deleteRecord+' '+time(r.start)+' – '+time(r.end))
+    remove.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>'
+    remove.onclick=()=>{
+      document.querySelector('.cancelRemoval')?.click()
+      const cancel=document.createElement('button'),confirm=document.createElement('button')
+      cancel.className='cancelRemoval'
+      cancel.textContent=t.cancel
+      confirm.className='confirmRemoval'
+      confirm.textContent=t.deleteRecord
+      const field=remove.previousElementSibling
+      field.hidden=remove.hidden=true
+      cancel.onclick=()=>{
+        field.hidden=remove.hidden=false
+        cancel.remove()
+        confirm.remove()
+        remove.focus({preventScroll:true})
+      }
+      confirm.onclick=()=>{
+        confirm.disabled=true
+        api.act('removeRow',{id:r.id,start:r.start,end:r.end})
+      }
+      row.append(confirm,cancel)
+      cancel.focus({preventScroll:true})
+    }
+    row.append(remove)
     list.append(row)
   }
 }
@@ -174,7 +202,12 @@ el('save').onclick=()=>{
  api.act('config',readOptions())
  el('settings').close()
 }
-document.onkeydown=e=>{if(e.key==='Escape'&&!el('settings').open)api.act('hide')}
+document.onkeydown=e=>{
+  if(e.key!=='Escape'||el('settings').open)return
+  const cancel=document.querySelector('.cancelRemoval')
+  if(cancel)cancel.click()
+  else api.act('hide')
+}
 api.onChange(render)
 setInterval(tick,1000)
 render()

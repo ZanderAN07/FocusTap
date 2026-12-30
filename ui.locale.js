@@ -36,3 +36,5 @@ Object.assign(texts.zh,{
  stripWidth:'侧条宽度',delay:'悬停延迟',focusColor:'专注颜色',awayColor:'走神颜色',showRecovery:'恢复用时',
  toggleKey:'开始 / 走神 / 继续',endKey:'结束',add:'+ 添加原因',numbers:'数字快捷键',duplicate:'请为两个操作选择不同按键',newReason:'走神原因',up:'上移',remove:'移除',resetTip:'只重置设置，保存后生效。'
 })
+texts.zh.deleteRecord='删除记录'
+texts.en.deleteRecord='Delete entry'

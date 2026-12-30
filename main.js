@@ -1,6 +1,6 @@
 const {app,BrowserWindow,Tray,Menu,nativeImage,globalShortcut,ipcMain,powerMonitor,dialog,screen}=require('electron')
 const fs=require('node:fs'), path=require('node:path')
-const {initial,step,report,reasons,layout,contains}=require('./model')
+const {initial,step,report,reasons,layout,contains,removeRow}=require('./model')
 const {texts,language}=require('./ui.locale')
 const {preferences}=require('./ui.options')
 const mac=process.platform==='darwin'
@@ -145,6 +145,7 @@ async function init(){
     if(action==='editing')editing=!!arg
     if(action==='quit')app.quit()
     if(['toggle','stop'].includes(action))commit(step(state,action,Date.now()))
+    if(action==='removeRow')commit(removeRow(state,arg))
     if(action==='edit' && state.rows[arg.id]?.reason && typeof arg.text==='string'){
       const rows=state.rows.slice()
       rows[arg.id]={...rows[arg.id],custom:!!arg.text.trim(),reason:arg.text.trim().slice(0,80)||reasons[0]}
@@ -214,6 +215,15 @@ async function init(){
       await run("el('prefs').click();el('reset').click();el('save').click()")
       await wait()
       if(state.rows.length!==2||state.toggleKey!=='Space'||!state.showCount)throw Error('Reset failed')
+      await run("document.querySelector('.removeRow').click();document.querySelector('.cancelRemoval').click()")
+      if(state.rows.length!==2)throw Error('Cancel removed a record')
+      for(const remaining of [1,0]){
+        await run("document.querySelector('.removeRow').click();document.querySelector('.confirmRemoval').click()")
+        await wait()
+        if(JSON.parse(fs.readFileSync(file)).rows.length!==remaining ||
+          await run("document.querySelectorAll('.row').length")!==remaining ||
+          await run("el('count').textContent")!==String(remaining))throw Error('Deleting history failed')
+      }
       state.side='right'
       dismiss()
       await wait()

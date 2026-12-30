@@ -68,3 +68,8 @@ body:has(dialog[open]) main{visibility:hidden}
 #add{margin-left:auto;font-size:12px}
 #shortcuts .numberRow{display:flex;align-items:center}
 
+.row .removeRow{padding:5px 3px;display:flex;color:var(--muted)}
+.row .removeRow:hover,.row .confirmRemoval{color:light-dark(#b22c24,#ff8980)}
+.row button{font-size:12px;white-space:nowrap}
+.row span{white-space:nowrap}
+.row input,.row>small{width:min(105px,33%);min-width:0}
